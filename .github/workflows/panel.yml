@@ -1,0 +1,59 @@
+name: Panel
+on:
+  schedule:
+    - cron: '43 4 * * *'     # gündəlik yoxlama, Bakı vaxtı ilə 08:43
+    - cron: '17 * * * *'     # Telegram botuna yazılan adlar
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: [data/library.json, data/inbox.json, README.md, CLAUDE.md]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: panel
+jobs:
+  panel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: Telegram qeydləri
+        if: github.event_name != 'push'
+        env: &tg
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
+          PANEL_URL: https://heko512.github.io/seriallar/
+        run: python scripts/update.py inbox
+      - name: Yeni sezon və seriyalar
+        id: daily
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '43 4 * * *'
+        env: *tg
+        run: |
+          pip install -q pillow
+          python scripts/update.py daily
+          if [ "$(date +%d)" = "01" ]; then python scripts/update.py suggest; fi
+          echo "done=1" >> "$GITHUB_OUTPUT"
+      - name: Yadda saxla
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "seriallar-panel"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data img
+          git diff --cached --quiet && exit 0
+          git commit -qm "Avtomatik yoxlama"
+          for n in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 3; done
+          exit 1
+      - name: Saytı hazırla
+        if: github.event_name == 'push' || steps.daily.outputs.done
+        run: mkdir _site && cp -r index.html app.js app.css manifest.webmanifest img data _site/
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'push' || steps.daily.outputs.done
+      - uses: actions/deploy-pages@v4
+        id: deploy
+        if: github.event_name == 'push' || steps.daily.outputs.done
