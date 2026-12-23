@@ -339,6 +339,16 @@ def ru_names(shows):
             print('Rusca adlar alınmadı:', type(e).__name__)
 
 
+# Netflix kimi platformaların ölkəsi boş gəlir: dil birmənalıdırsa, ölkə ondan götürülür
+LANG = {'Korean': 'Южная Корея', 'Japanese': 'Япония', 'Turkish': 'Турция', 'German': 'Германия', 'French': 'Франция', 'Norwegian': 'Норвегия',
+        'Swedish': 'Швеция', 'Danish': 'Дания', 'Italian': 'Италия', 'Polish': 'Польша', 'Hindi': 'Индия', 'Hebrew': 'Израиль', 'Russian': 'Россия'}
+
+
+def tidy(c, raw):
+    c['c'] = c['c'] or LANG.get(raw.get('language'), '')
+    c['g'] = ', '.join(g for g in c['g'].split(', ') if g in MAPS['genres'].values())
+
+
 def suggest(keep=70, per=14):
     from collections import Counter
     lib, cat = load('library.json', {}), load('catalog.json', {})
@@ -363,7 +373,7 @@ def suggest(keep=70, per=14):
                     if (s['type'] in ('Scripted', 'Animation') and s.get('weight', 0) >= 80 and s.get('image') and (s.get('externals') or {}).get('imdb')
                             and (s.get('premiered') or '')[:4] >= '1998' and str(s['id']) not in mine and 'Children' not in s['genres']):
                         net = s.get('network') or s.get('webChannel') or {}
-                        wide.append((s['externals']['imdb'], s['id'], [MAPS['genres'].get(x, x) for x in s['genres']], (net.get('country') or {}).get('code')))
+                        wide.append((s['externals']['imdb'], s['id'], [MAPS['genres'][x] for x in s['genres'] if x in MAPS['genres']], (net.get('country') or {}).get('code')))
             page += 18
             time.sleep(max(0, 9.5 - (time.time() - t)))
     pool.sort(reverse=True)
@@ -386,7 +396,10 @@ def suggest(keep=70, per=14):
         time.sleep(.5)
         if not raw:
             continue
+        if 'Adult' in raw['genres']:
+            continue
         c = compact(raw)
+        tidy(c, raw)
         bg = sorted((x for x in raw['_embedded'].get('images', []) if x['type'] == 'background'), key=lambda x: not x['main'])
         n = {}
         for e in c.pop('ep'):
