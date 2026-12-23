@@ -51,7 +51,7 @@ jobs:
           exit 1
       - name: Saytı hazırla
         if: github.event_name == 'push' || steps.daily.outputs.done
-        run: mkdir _site && cp -r index.html app.js app.css manifest.webmanifest img data _site/
+        run: mkdir _site && cp -r index.html app.js app.css manifest.webmanifest img data _site/ && sed -i "s/app\.\(js\|css\)\"/app.\1?v=${GITHUB_SHA::8}\"/" _site/index.html
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name == 'push' || steps.daily.outputs.done
       - uses: actions/deploy-pages@v4

@@ -7,7 +7,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Oswald:wght@500;600&display=swap">
 <link rel="stylesheet" href="app.css"></head><body>
 <nav id="rail" aria-label="Bölmələr"></nav>
-<main id="main"><div class="pad page"><h1>Seriallarım</h1><p id="load" class="dim" style="margin-top:14px">Seriallar yüklənir</p></div></main>
+<header id="top" hidden><button id="bk" data-bk aria-label="Geri" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Geri</span></button><a id="map" href="#ayarlar" role="status"></a><div class="cb"><button id="say" data-w="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><span>Axtar və ya soruş</span></button><button id="mic" data-w="find" data-k="1" aria-label="Danış" title="Danış"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button></div></header>
+<main id="main"><div class="boot" aria-hidden="true"><i></i><i></i><i></i><div><i></i><i></i><i></i><i></i><i></i></div></div><p id="load" class="dim pad">Seriallar yüklənir</p></main>
 <footer>Şəkillər, tarixlər və seriya adları <a href="https://www.tvmaze.com">TVmaze</a>-dəndir (CC BY-SA). Reytinqlər: Information courtesy of <a href="https://www.imdb.com">IMDb</a>. Used with permission. Treylerlər TMDB-dən tapılır: this product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
-<button id="say" data-w="find" aria-label="Əmr ver: yaz və ya de" title="Əmr ver" hidden></button><a id="map" href="#ayarlar" role="status"></a><dialog id="dlg" aria-label="Pəncərə"></dialog><div id="toast" role="status" hidden></div>
+<dialog id="dlg" aria-label="Pəncərə"></dialog><div id="toast" role="status" hidden></div>
 <script src="app.js"></script></body></html>
