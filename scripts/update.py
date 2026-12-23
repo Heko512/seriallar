@@ -8,7 +8,7 @@
 Skript data/library.json faylına heç vaxt yazmır: ora yalnız panel yazır.
 Lazım olan GitHub Secrets: TELEGRAM_TOKEN, TELEGRAM_CHAT (olmasa, mesaj sadəcə göndərilmir).
 """
-import colorsys, datetime as dt, gzip, io, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+import colorsys, datetime as dt, gzip, io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -245,6 +245,16 @@ def inbox():
 
 
 # ---------- IMDb reytinqi ----------
+def imdb_table(want):
+    out = {}
+    with gzip.open(io.BytesIO(fetch(IMDB) or b''), 'rt', encoding='utf-8') as f:
+        for line in f:
+            t, r, v = line.split('\t')
+            if t in want:
+                out[t] = (float(r), int(v))
+    return out
+
+
 def ratings(*groups):
     """IMDb-nin açıq gündəlik faylından reytinq (açarsız). Fayl açılmasa, köhnə reytinq qalır."""
     try:
@@ -252,17 +262,12 @@ def ratings(*groups):
             if 'imdb' not in c:
                 c['imdb'] = ((api(f'/shows/{i}') or {}).get('externals') or {}).get('imdb')
                 time.sleep(.5)
-        want = {}
-        for _, c in (x for g in groups for x in g):
-            if c['imdb']:
-                want.setdefault(c['imdb'], []).append(c)
+        got = imdb_table({c['imdb'] for g in groups for _, c in g if c['imdb']})
         n = 0
-        with gzip.open(io.BytesIO(fetch(IMDB) or b''), 'rt', encoding='utf-8') as f:
-            for line in f:
-                t, r, _ = line.split('\t')
-                for c in want.get(t, ()):
-                    c['ir'] = float(r)
-                    n += 1
+        for _, c in (x for g in groups for x in g):
+            if c['imdb'] in got:
+                c['ir'] = got[c['imdb']][0]
+                n += 1
         print('IMDb reytinqi:', n)
     except (RuntimeError, OSError, EOFError, ValueError) as e:
         print('IMDb reytinqi yenilənmədi:', type(e).__name__)
@@ -315,13 +320,32 @@ def daily():
 
 
 # ---------- təkliflər ----------
-def suggest(keep=70):
+def ru_names(shows):
+    """Rusca ad və rusca Vikipediya məqaləsi (Wikidata, açarsız)."""
+    by = {c['imdb']: c for c in shows if c.get('imdb')}
+    ids = list(by)
+    for n in range(0, len(ids), 60):
+        q = ('SELECT ?m ?l ?t WHERE{VALUES ?m{' + ' '.join(f'"{x}"' for x in ids[n:n + 60]) + '} ?i wdt:P345 ?m. '
+             'OPTIONAL{?i rdfs:label ?l FILTER(lang(?l)="ru")} '
+             'OPTIONAL{?a schema:about ?i;schema:isPartOf <https://ru.wikipedia.org/>;schema:name ?t}}')
+        try:
+            raw = fetch('https://query.wikidata.org/sparql?format=json&query=' + urllib.parse.quote(q), 3)
+            for b in json.loads(raw)['results']['bindings']:
+                c = by[b['m']['value']]
+                name = (b.get('l') or b.get('t') or {}).get('value', '')
+                c['ru'] = re.sub(r'\s*\((теле|мини-)?сериал.*\)$', '', name, flags=re.I)
+                c['rw'] = b.get('t', {}).get('value', '')
+        except (RuntimeError, ValueError, TypeError) as e:
+            print('Rusca adlar alınmadı:', type(e).__name__)
+
+
+def suggest(keep=70, per=14):
     from collections import Counter
     lib, cat = load('library.json', {}), load('catalog.json', {})
     mine = set(lib.get('items', {}))
     liked = Counter(g for i, c in cat.items() for g in (lib['items'].get(i, {}).get('g') or c['g']).split(', '))
     top = max(liked.values(), default=1)
-    pool, page, empty = [], 0, 0
+    pool, wide, page, empty = [], [], 0, 0
     with ThreadPoolExecutor(4) as ex:
         while empty == 0:
             t = time.time()
@@ -336,11 +360,28 @@ def suggest(keep=70):
                         g = {MAPS['genres'].get(x, x) for x in s['genres']}
                         fit = sum(liked[x] for x in g) / top / max(len(g), 1)
                         pool.append((fit * 3 + r + s['weight'] / 50 + (0 if s['type'] == 'Scripted' else -1.5), s['id']))
+                    if (s['type'] in ('Scripted', 'Animation') and s.get('weight', 0) >= 80 and s.get('image') and (s.get('externals') or {}).get('imdb')
+                            and (s.get('premiered') or '')[:4] >= '1998' and str(s['id']) not in mine and 'Children' not in s['genres']):
+                        net = s.get('network') or s.get('webChannel') or {}
+                        wide.append((s['externals']['imdb'], s['id'], [MAPS['genres'].get(x, x) for x in s['genres']], (net.get('country') or {}).get('code')))
             page += 18
             time.sleep(max(0, 9.5 - (time.time() - t)))
     pool.sort(reverse=True)
+    ids = [i for _, i in pool[:keep]]
+    # hər janr və ölkə üzrə IMDb-də ən yaxşılar: «top 5 qorxu», «Koreya serialı tap» kimi istəklər üçün
+    try:
+        top = imdb_table({w[0] for w in wide})
+        best = sorted((w for w in wide if top.get(w[0], (0, 0))[1] >= 8000), key=lambda w: -top[w[0]][0])
+        cnt = Counter()
+        for _, i, g, c in best:
+            keys = {('g', x) for x in g} | {('c', c)}
+            if any(cnt[k] < (per if k[0] == 'g' else 8) for k in keys if k[1]):
+                cnt.update(keys)
+                ids.append(i)
+    except (RuntimeError, OSError, EOFError, ValueError) as e:
+        print('IMDb siyahısı alınmadı:', type(e).__name__)
     out = []
-    for _, i in pool[:keep]:
+    for i in dict.fromkeys(ids):
         raw = show(i)
         time.sleep(.5)
         if not raw:
@@ -356,6 +397,7 @@ def suggest(keep=70):
         if n:
             out.append(c)
     ratings([(c['id'], c) for c in out])
+    ru_names(out)
     save('suggest.json', out)
     print(len(pool), 'namizəd,', len(out), 'təklif saxlanıldı.')
 
