@@ -8,13 +8,14 @@
 Skript data/library.json faylına heç vaxt yazmır: ora yalnız panel yazır.
 Lazım olan GitHub Secrets: TELEGRAM_TOKEN, TELEGRAM_CHAT (olmasa, mesaj sadəcə göndərilmir).
 """
-import colorsys, datetime as dt, io, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+import colorsys, datetime as dt, gzip, io, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / 'data'
 API = os.getenv('TVMAZE_API', 'https://api.tvmaze.com')
+IMDB = os.getenv('IMDB_RATINGS', 'https://datasets.imdbws.com/title.ratings.tsv.gz')
 IMG = 'https://static.tvmaze.com/uploads/images/'
 MAPS = json.loads((DATA / 'maps.json').read_text('utf-8'))
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=4))).date()   # Bakı vaxtı
@@ -76,6 +77,7 @@ def compact(s):
         'g': ', '.join(dict.fromkeys(MAPS['genres'].get(g, g) for g in s.get('genres', []))),
         'c': MAPS['countries'].get(code, (net.get('country') or {}).get('name') or ''),
         'st': s.get('status'), 'r': (s.get('rating') or {}).get('average'), 'rt': rt, 'u': s.get('updated', 0),
+        'imdb': (s.get('externals') or {}).get('imdb'),
         'im': short((s.get('image') or {}).get('medium')),
         'se': [[x['number'], x.get('episodeOrder'), x.get('premiereDate')] for x in em.get('seasons', []) if x.get('number')],
         'ep': [[e['season'], e['number'], e['airdate'], e['name']] + ([e['runtime']] if e.get('runtime') and e['runtime'] != rt else [])
@@ -242,6 +244,30 @@ def inbox():
     print('Yeni qeyd:', new)
 
 
+# ---------- IMDb reytinqi ----------
+def ratings(*groups):
+    """IMDb-nin açıq gündəlik faylından reytinq (açarsız). Fayl açılmasa, köhnə reytinq qalır."""
+    try:
+        for i, c in (x for g in groups for x in g):
+            if 'imdb' not in c:
+                c['imdb'] = ((api(f'/shows/{i}') or {}).get('externals') or {}).get('imdb')
+                time.sleep(.5)
+        want = {}
+        for _, c in (x for g in groups for x in g):
+            if c['imdb']:
+                want.setdefault(c['imdb'], []).append(c)
+        n = 0
+        with gzip.open(io.BytesIO(fetch(IMDB) or b''), 'rt', encoding='utf-8') as f:
+            for line in f:
+                t, r, _ = line.split('\t')
+                for c in want.get(t, ()):
+                    c['ir'] = float(r)
+                    n += 1
+        print('IMDb reytinqi:', n)
+    except (RuntimeError, OSError, EOFError, ValueError) as e:
+        print('IMDb reytinqi yenilənmədi:', type(e).__name__)
+
+
 # ---------- gündəlik yoxlama ----------
 def daily():
     lib, cat = load('library.json', {}), load('catalog.json', {})
@@ -262,6 +288,8 @@ def daily():
                 continue
             new = compact(raw)
             pictures(i, raw, new, old or {})
+            if (old or {}).get('ir'):
+                new['ir'] = old['ir']
             cat[i] = new
             touched += 1
             time.sleep(.5)
@@ -278,7 +306,10 @@ def daily():
         del cat[i]
         for f in ('p', 'b'):
             (ROOT / f'img/{f}/{i}.webp').unlink(missing_ok=True)
+    sug = load('suggest.json', [])
+    ratings(cat.items(), [(c['id'], c) for c in sug])
     save('catalog.json', cat)
+    save('suggest.json', sug)
     save('state.json', {'day': TODAY.isoformat()})
     print(f'{len(items)} serial, {touched} yeniləndi, {sent} mesaj göndərildi.')
 
@@ -324,6 +355,7 @@ def suggest(keep=70):
         c.update(id=i, a=[[k, v] for k, v in n.items()], ca=[x[0] for x in c['ca'][:15]], bg=short(bg[0]['resolutions']['original']['url']) if bg else '')
         if n:
             out.append(c)
+    ratings([(c['id'], c) for c in out])
     save('suggest.json', out)
     print(len(pool), 'namizəd,', len(out), 'təklif saxlanıldı.')
 

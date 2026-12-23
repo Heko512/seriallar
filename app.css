@@ -161,3 +161,5 @@ body.ro :is([data-add],[data-start],[data-new],[data-qd],[data-qf],[data-all],[d
 body.ro :is([data-note],[data-pn],[data-qn]){pointer-events:none}
 #jt,.todo input,.find{font-size:max(16px,1em)}
 #map:empty{display:none}
+#say{position:fixed;right:22px;bottom:24px;z-index:8;width:60px;height:60px;border-radius:50%;background:var(--ink);color:#17130d;display:grid;place-items:center;box-shadow:0 12px 34px #000a}#say svg{width:28px;height:28px}
+@media(max-width:760px){#say{right:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:56px;height:56px}}
