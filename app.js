@@ -22,7 +22,7 @@ const post=(d,t)=>`<button class="po" data-id="${+d.id}"><div class="im"><img da
 const scene=(d,c='')=>`class="${c}" data-b="${+d.id}"`;
 const trail=d=>`<button class="btn g" data-w="trail" data-k="${+d.id}">${ic('play')}Treyler</button>`;
 const rate=d=>d.ir?`<span><b>${d.ir}</b> IMDb</span>`:d.r?`<span><b>${d.r}</b> TVmaze reytinqi</span>`:'';
-const amb=d=>document.documentElement.style.setProperty('--amb',d?.col||'#3a2f28');
+const amb=d=>document.documentElement.style.setProperty('--amb',d?.col?`color-mix(in srgb,${d.col} 58%,#1d1a18)`:'#3a2f28');
 const TV='https://static.tvmaze.com/uploads/images/',PU={};
 const pic=d=>PU[d.id]||(d.po?`img/u/${d.id}.webp?v=${d.po}`:d.q?`img/p/${d.id}.webp?v=${d.q}`:d.im?TV+'original_untouched/'+d.im:''),wide=d=>d.b?`img/b/${d.id}.webp`:d.bg?TV+'original_untouched/'+d.bg:'';
 const any=id=>D.find(x=>x.id==id)||(pend?.x?.id==id&&pend.x)||X.find(x=>x.id==id)||SR.find(x=>x.id==id);

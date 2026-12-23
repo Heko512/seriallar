@@ -3,7 +3,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip;background:linear-gradient(180deg,color-mix(in srgb,var(--amb) 62%,var(--base)),color-mix(in srgb,var(--amb) 22%,var(--base)) 1100px) var(--base);min-height:100vh}
 h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--disp);font-weight:600;line-height:1.08;text-wrap:balance}
-h1{font-size:clamp(40px,6vw,76px)}h2{font-size:clamp(26px,2.6vw,34px)}h3{font-size:20px}
+h1{font-size:clamp(36px,4.4vw,58px)}h2{font-size:clamp(26px,2.6vw,34px)}h3{font-size:20px}
 button,input,select{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;text-align:left}
 img{display:block;width:100%;height:100%;object-fit:cover}a{color:inherit}
 :focus-visible{outline:2px solid var(--mark);outline-offset:3px}
@@ -37,7 +37,7 @@ main{margin-left:var(--rail)}.pad{padding-inline:calc(var(--gut) - 24px) var(--g
 .soon{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .soon button{position:relative;min-height:300px;border-radius:20px;overflow:hidden;background:var(--glass) center/cover;display:flex;align-items:end;justify-content:space-between;padding:24px;gap:16px;isolation:isolate}
 .soon button::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0000 20%,#000000d9)}
-.soon .n{font:600 clamp(64px,8vw,116px)/.85 var(--disp);text-align:right}.soon .n small{display:block;font:500 15px Onest;margin-top:12px}
+.soon .n{font:600 clamp(52px,5.4vw,80px)/.95 var(--disp);text-align:right}.soon .n small{display:block;font:500 15px Onest;margin-top:12px}
 /* poster */
 .wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(154px,1fr));gap:26px 18px;align-items:start}
 .line{display:grid;grid-auto-flow:column;grid-auto-columns:154px;gap:18px;overflow-x:auto;padding:8px var(--gut) 14px calc(var(--gut) - 24px);scrollbar-width:none;align-items:start}
@@ -49,7 +49,7 @@ main{margin-left:var(--rail)}.pad{padding-inline:calc(var(--gut) - 24px) var(--g
 .arc .tilt .im{border-radius:8px;box-shadow:none}
 .arc::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,color-mix(in srgb,var(--amb) 24%,var(--base)) 40%,#0000 82%)}
 .arc>div:last-child{padding-left:calc(var(--rail) + var(--gut) - 24px);padding-right:16px}
-.huge{font:600 clamp(88px,15vw,210px)/.86 var(--disp);letter-spacing:-.02em;margin-bottom:.16em}
+.huge{font:600 clamp(68px,8.5vw,124px)/.95 var(--disp);letter-spacing:-.02em;margin-bottom:.16em}
 /* alətlər */
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px;align-items:center}
 .tools input,.tools select,.find{height:48px;border-radius:99px;border:1px solid var(--line);background:#0000004d;padding:0 18px;font-size:16px}
@@ -175,3 +175,7 @@ body.ro :is([data-note],[data-pn],[data-qn]){pointer-events:none}
 @media(hover:hover){.tips article:hover{border-color:#ffffff59;box-shadow:0 24px 60px #000a}.tips article:hover .wd{opacity:.85;transform:scale(1.04)}#say:hover{transform:scale(1.07);box-shadow:0 14px 40px #000c,0 0 0 6px #ffffff24}}
 @media(prefers-reduced-motion:reduce){.tips .wd,.tips article,#say{transition:none!important}.tips article:hover .wd{transform:none}[data-mic].on{animation:none}}
 @media(max-width:760px){.cmds{flex-wrap:nowrap;gap:8px}.cmds .btn{min-height:46px;padding:0 14px;font-size:15px;gap:7px}.cmds .btn:first-child{flex:1;justify-content:center}}
+footer{padding-right:calc(var(--gut) + 84px)}@media(max-width:760px){footer{padding-right:var(--gut)}}
+@media(min-width:1800px){#say{zoom:1.16}dialog:has(.tips){width:min(1240px,82vw);max-width:none}.tips{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:2300px){#say{zoom:1.4}dialog:has(.tips){width:min(1240px,60vw)}}@media(min-width:3200px){#say{zoom:1.9}dialog:has(.tips){width:min(1240px,44vw)}}
+@media(min-width:761px) and (max-width:1100px){.tips article{grid-template-columns:150px minmax(0,1fr);gap:20px;padding:16px}.tips h3{font-size:26px}.tips .hd i{font-size:48px}#say{width:64px;height:64px}}
+@media(min-width:1800px){dialog{max-height:calc(88vh/1.16)}}@media(min-width:2300px){dialog{max-height:calc(88vh/1.4)}}@media(min-width:3200px){dialog{max-height:calc(88vh/1.9)}}
