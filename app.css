@@ -232,3 +232,6 @@ body:has(.tips) .qk{display:none}
 .head{flex-wrap:nowrap}.soon{gap:12px}.soon button{min-height:210px;padding:18px}#load{padding-bottom:100px}}
 @media(max-width:760px) and (hover:none){.im,.q .sc{box-shadow:0 6px 18px #0006}}
 @media(max-width:760px){h1{font-size:33px}#cnt{white-space:nowrap}.nums{display:grid;grid-template-columns:repeat(4,auto);gap:10px;justify-content:space-between}.nums b{font-size:30px}.nums div{font-size:14px}}
+/* seçim çərçivəsinə yer: sürüşən sıralar onu kəsməsin */
+.seg :focus-visible{outline-offset:0}.chips{padding:8px 44px 8px 8px;margin-block:-5px;gap:12px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 44px),#0000);mask:linear-gradient(90deg,#000 calc(100% - 44px),#0000)}
+.tabs{padding:7px;margin:-7px}.hist{padding-left:6px;margin-left:-6px}@media(max-width:760px){.qk{padding-block:7px;margin-top:-7px;margin-bottom:15px}}
